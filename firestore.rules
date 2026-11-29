@@ -104,6 +104,7 @@ service cloud.firestore {
       function isMember() { return signedIn() && me() in resource.data.members; }
       function isMemberAfter() { return signedIn() && me() in request.resource.data.members; }
 
+      allow read: if signedIn() && resource == null;   // a missing chat reveals nothing (the app checks before creating)
       allow read: if isMember() || isAdmin() || isPublic();
       allow create: if isMemberAfter()
         && request.resource.data.ownerId == me()

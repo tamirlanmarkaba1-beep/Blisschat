@@ -91,12 +91,13 @@ class ChatViewModel(private val c: AppContainer, private val chatId: String) : V
     private data class MsgBox(val list: List<Message>, val loaded: Boolean)
 
     private val chatFlow = c.repo.observeChat(chatId).map { ChatBox(it, true) }.catch { emit(ChatBox(null, true)) }
-    private val msgFlow = c.repo.observeMessages(chatId).map { MsgBox(it, true) }
+    private val msgFlow = c.repo.observeMessages(chatId).map { MsgBox(it, true) }.catch { emit(MsgBox(emptyList(), true)) }
         .catch { _events.tryEmit(it.message ?: "Не удалось загрузить сообщения"); emit(MsgBox(emptyList(), true)) }
 
     private val users = combine(chatFlow, msgFlow) { ch, m ->
         buildSet<String> {
-            ch.chat?.let { addAll(it.members) }
+            // huge groups (the official one has every user) would need hundreds of profile queries: load only the writers there
+            ch.chat?.let { if (it.members.size <= 40) addAll(it.members) }
             m.list.forEach { add(it.senderId) }
         }.filter { it.isNotBlank() }.toSet()
     }.distinctUntilChanged().flatMapLatest { c.repo.observeUsers(it) }.catch { emit(emptyMap()) }
@@ -181,12 +182,15 @@ class ChatViewModel(private val c: AppContainer, private val chatId: String) : V
         viewModelScope.launch {
             _aiTyping.value = aiName
             try {
-                val (key, model) = if (ownKeyOf == null) c.ai.official() else c.ai.keyOf(ownKeyOf) to AiEngine.DEFAULT_MODEL
-                if (key.isBlank()) {
-                    _events.tryEmit(if (ownKeyOf == null) "У ИИ нет ключа: админ должен вставить его в панели администратора" else "Для «$aiName» не задан API-ключ (Настройки → Мои боты и ИИ)")
-                    return@launch
+                val r = if (ownKeyOf == null) c.ai.replyOfficial(history, asker, question)
+                else {
+                    val key = c.ai.keyOf(ownKeyOf)
+                    if (key.isBlank()) {
+                        _events.tryEmit("Для «$aiName» не задан API-ключ (Настройки → Боты и ИИ)")
+                        return@launch
+                    }
+                    c.ai.reply(aiName, persona, key, AiEngine.DEFAULT_MODEL, history, asker, question)
                 }
-                val r = c.ai.reply(aiName, persona, key, model, history, asker, question)
                 r.onSuccess { answer -> c.repo.send(chat, myId, Content(Content.KIND_TEXT, text = answer, via = aiId, viaName = aiName)) }
                     .onFailure { _events.tryEmit("$aiName: ${it.message}") }
             } catch (e: Exception) {

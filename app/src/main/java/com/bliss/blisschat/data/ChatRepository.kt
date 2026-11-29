@@ -718,7 +718,7 @@ internal fun <T> Result<T>.mapFailure(): Result<T> = fold(
         val msg = when {
             e is com.google.firebase.firestore.FirebaseFirestoreException &&
                 e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED ->
-                "Нет доступа (проверьте правила Firestore)"
+                "Нет доступа к данным. Обновите приложение; если не помогает, админу нужно опубликовать правила Firestore"
             e is com.google.firebase.FirebaseNetworkException -> "Нет подключения к интернету"
             e.message.isNullOrBlank() -> "Что-то пошло не так"
             else -> e.message!!

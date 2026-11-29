@@ -20,8 +20,8 @@ android {
         applicationId = "com.bliss.blisschat"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1.0"
+        versionCode = 5
+        versionName = "2.1.5"
         if (glass) applicationId = "com.bliss.blisschat.glass"
         buildConfigField("boolean", "GLASS", glass.toString())
         manifestPlaceholders["appLabel"] = if (glass) "blisschat glass" else "blisschat"
@@ -140,7 +140,8 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-ai")
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-storage")

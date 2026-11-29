@@ -64,7 +64,7 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
         keys.sorted().map { k ->
             val id = k.substring(2)
             val name = runCatching {
-                if (k.startsWith("u:")) c.repo.observeUser(id).first()?.title else c.repo.observeChat(id).first()?.name?.ifBlank { "Личный чат" }
+                if (k.startsWith("u:")) runCatching { c.repo.observeUser(id).first()?.title }.getOrNull() else runCatching { c.repo.observeChat(id).first()?.name?.ifBlank { "Личный чат" } }.getOrNull()
             }.getOrNull()
             MutedItem(k, name ?: id)
         }
