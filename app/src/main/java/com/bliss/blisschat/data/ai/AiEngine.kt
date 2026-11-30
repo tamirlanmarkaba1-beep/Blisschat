@@ -1,6 +1,14 @@
 package com.bliss.blisschat.data.ai
 
 import android.content.Context
+import com.google.firebase.Firebase
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.HarmBlockThreshold
+import com.google.firebase.ai.type.HarmCategory
+import com.google.firebase.ai.type.SafetySetting
+import com.google.firebase.ai.type.content
+import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -51,16 +59,16 @@ class AiEngine(context: Context) {
 
     /** The official AI: Gemini through Firebase AI Logic (enable it in the Firebase console: Build → AI Logic). */
     suspend fun replyOfficial(history: List<String>, asker: String, question: String): Result<String> = runCatching {
-        val model = com.google.firebase.Firebase.ai(backend = com.google.firebase.ai.type.GenerativeBackend.googleAI()).generativeModel(
+        val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
             modelName = OFFICIAL_MODEL,
-            generationConfig = com.google.firebase.ai.type.generationConfig { temperature = 1.1f; maxOutputTokens = 400 },
+            generationConfig = generationConfig { temperature = 1.1f; maxOutputTokens = 400 },
             safetySettings = listOf(
-                com.google.firebase.ai.type.SafetySetting(com.google.firebase.ai.type.HarmCategory.HARASSMENT, com.google.firebase.ai.type.HarmBlockThreshold.NONE),
-                com.google.firebase.ai.type.SafetySetting(com.google.firebase.ai.type.HarmCategory.HATE_SPEECH, com.google.firebase.ai.type.HarmBlockThreshold.ONLY_HIGH),
-                com.google.firebase.ai.type.SafetySetting(com.google.firebase.ai.type.HarmCategory.SEXUALLY_EXPLICIT, com.google.firebase.ai.type.HarmBlockThreshold.ONLY_HIGH),
-                com.google.firebase.ai.type.SafetySetting(com.google.firebase.ai.type.HarmCategory.DANGEROUS_CONTENT, com.google.firebase.ai.type.HarmBlockThreshold.ONLY_HIGH)
+                SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.NONE),
+                SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.ONLY_HIGH),
+                SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, HarmBlockThreshold.ONLY_HIGH),
+                SafetySetting(HarmCategory.DANGEROUS_CONTENT, HarmBlockThreshold.ONLY_HIGH)
             ),
-            systemInstruction = com.google.firebase.ai.type.content { text(systemPrompt(OFFICIAL_AI_NAME, "")) }
+            systemInstruction = content { text(systemPrompt(OFFICIAL_AI_NAME, "")) }
         )
         val resp = try {
             model.generateContent(userPrompt(history, asker, question))
