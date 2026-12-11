@@ -81,7 +81,7 @@ class VideoStore(private val context: Context) {
         val outH = if (short > 1080) info.height * 1080f / short else info.height.toFloat()
         // ~0.08 bit per pixel per frame in HEVC is visually transparent for phone footage
         val bitrate = (outW * outH * 30 * 0.08f).toInt().coerceIn(1_500_000, 10_000_000)
-        val effects = if (short > 1080) listOf<Effect>(Presentation.createForShortSide(1080)) else emptyList()
+        val effects = if (short > 1080) listOf<Effect>(Presentation.createForWidthAndHeight((outW.roundToInt() / 2) * 2, (outH.roundToInt() / 2) * 2, Presentation.LAYOUT_SCALE_TO_FIT)) else emptyList()
         val edited = EditedMediaItem.Builder(MediaItem.fromUri(uri)).setEffects(Effects(emptyList(), effects)).build()
         withContext(Dispatchers.Main) {
             suspendCancellableCoroutine<Unit> { cont ->
