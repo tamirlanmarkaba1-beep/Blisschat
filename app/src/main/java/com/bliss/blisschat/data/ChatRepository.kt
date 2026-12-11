@@ -463,9 +463,46 @@ class ChatRepository(private val context: Context, val e2ee: E2EE) {
                 "lastMsgId" to msgRef.id, "lastSenderId" to me, "lastAt" to now, "readers" to listOf(me)
             )
         )
-        batch.commit().await()
+        try {
+            batch.commit().await()
+        } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+            if (e.code != com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
+            // say WHY the server refused, so that the cause can be found without a computer
+            val d = runCatching { chats.document(chat.id).get().await() }
+            val why = d.fold({ snap ->
+                if (!snap.exists()) "чата нет в базе"
+                else {
+                    val members = (snap.get("members") as? List<*>).orEmpty()
+                    "тип ${snap.getString("type")}, вы ${if (me in members) "участник" else "НЕ участник"}, " +
+                        "владелец ${if (snap.getString("ownerId") == me) "вы" else "не вы"}"
+                }
+            }, { "чат не читается" })
+            throw RuntimeException("Сервер отказал в записи сообщения ($why). Правила Firestore в консоли, скорее всего, не обновлены")
+        }
         if (notify) PushRelay.notifyMessage(chat.id, msgRef.id)
         Unit
+    }.mapFailure()
+
+    private val videos by lazy { com.bliss.blisschat.data.video.VideoStore(context) }
+
+    /** Video message: compressed on the phone, stored in Supabase, the message carries only the links (not for secret chats). */
+    suspend fun sendVideo(
+        chat: Chat, me: String, uri: Uri, caption: String = "", replyToId: String = "", onStage: (String) -> Unit = {}
+    ): Result<Unit> = runCatching {
+        require(!chat.secret) { "В секретных чатах видео пока нельзя" }
+        val info = videos.probe(uri)
+        val channel = chat.type == ChatType.CHANNEL
+        val limit = if (channel) 60 else 300
+        require(info.durationSec in 1..(limit + 1)) { if (channel) "В канале видео не длиннее 1 минуты" else "Видео не длиннее 5 минут" }
+        onStage("Сжимаю видео…")
+        val p = videos.prepare(uri, info)
+        try {
+            onStage("Загружаю видео…")
+            val thumbUrl = videos.upload(p.thumb, "thumbs/$me", "jpg", "image/jpeg")
+            val videoUrl = videos.upload(p.file, "v/$me", "mp4", "video/mp4")
+            send(chat, me, Content(Content.KIND_VIDEO, text = thumbUrl, path = videoUrl, w = info.width, h = info.height,
+                dur = info.durationSec, caption = caption, replyToId = replyToId)).getOrThrow()
+        } finally { p.file.delete(); p.thumb.delete() }
     }.mapFailure()
 
     /** Encrypts the picture with a fresh key, uploads only the ciphertext, then sends the key inside the message. */

@@ -286,6 +286,18 @@ class ChatViewModel(private val c: AppContainer, private val chatId: String) : V
         }
     }
 
+    fun sendVideo(uri: Uri, caption: String = "") {
+        val s = state.value
+        val chat = s.chat ?: return
+        viewModelScope.launch {
+            _sending.value = true
+            c.repo.sendVideo(chat, s.myId, uri, caption.trim(), _replyTo.value?.message?.id.orEmpty()) { _events.tryEmit(it) }
+                .onSuccess { _replyTo.value = null; _events.tryEmit("Видео отправлено") }
+                .onFailure { _events.tryEmit("Видео не отправлено: ${it.message}") }
+            _sending.value = false
+        }
+    }
+
     fun sendSticker(file: java.io.File, pack: com.bliss.blisschat.data.stickers.StickerPack? = null) {
         val s = state.value
         val chat = s.chat ?: return

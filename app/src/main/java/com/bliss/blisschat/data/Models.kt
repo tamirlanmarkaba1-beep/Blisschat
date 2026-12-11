@@ -122,13 +122,16 @@ data class Content(
     val caption: String = "",
     /** The message was written by an AI (id) with this display name; the real sender only forwarded it. */
     val via: String = "",
-    val viaName: String = ""
+    val viaName: String = "",
+    /** Video length in seconds (video messages: path = video URL, text = thumbnail URL). */
+    val dur: Int = 0
 ) {
     fun toJson(): String {
         val o = JSONObject()
             .put("k", kind).put("t", text).put("p", path).put("e", key).put("w", w).put("h", h)
             .put("m", miniAppUrl).put("r", replyToId)
         if (caption.isNotEmpty()) o.put("c", caption)
+        if (dur > 0) o.put("d", dur)
         if (via.isNotEmpty()) o.put("v", via).put("vn", viaName)
         if (inlineButtons.isNotEmpty()) {
             val arr = JSONArray()
@@ -143,7 +146,7 @@ data class Content(
     }
 
     val preview: String get() = when (kind) {
-        KIND_IMAGE -> if (caption.isNotBlank()) "📷 $caption" else "📷 Фото"; KIND_STICKER -> "🙂 Стикер"; KIND_VOICE -> "🎤 Голосовое сообщение"
+        KIND_IMAGE -> if (caption.isNotBlank()) "📷 $caption" else "📷 Фото"; KIND_VIDEO -> if (caption.isNotBlank()) "🎬 $caption" else "🎬 Видео"; KIND_STICKER -> "🙂 Стикер"; KIND_VOICE -> "🎤 Голосовое сообщение"
         KIND_POLL -> "📊 Опрос"; KIND_FILE -> if (caption.isNotBlank()) "📎 $caption" else "📎 Файл"; KIND_CALL -> "📞 Звонок"; else -> text }
 
     companion object {
@@ -151,6 +154,7 @@ data class Content(
         const val KIND_IMAGE = "image"
         const val KIND_STICKER = "sticker"
         const val KIND_VOICE = "voice"
+        const val KIND_VIDEO = "video"
         const val KIND_POLL = "poll"
         const val KIND_FILE = "file"
         const val KIND_MINIAPP = "miniapp"
@@ -176,7 +180,7 @@ data class Content(
             return Content(
                 o.optString("k", KIND_TEXT), o.optString("t"), o.optString("p"),
                 o.optString("e"), o.optInt("w"), o.optInt("h"),
-                btnsList, o.optString("m"), o.optString("r"), o.optString("c"), o.optString("v"), o.optString("vn")
+                btnsList, o.optString("m"), o.optString("r"), o.optString("c"), o.optString("v"), o.optString("vn"), o.optInt("d")
             )
         }
     }

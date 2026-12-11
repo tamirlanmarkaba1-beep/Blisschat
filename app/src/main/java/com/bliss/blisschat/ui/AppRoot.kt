@@ -201,6 +201,7 @@ private fun MainNav(container: AppContainer) {
             composable("settings/security") { SecurityPage(container) { nav.popBackStack() } }
             composable("settings/plugins") { PluginSettingsPage(container, { nav.navigate("plugins") }) { nav.popBackStack() } }
             composable("settings/guide") { GuidePage { nav.popBackStack() } }
+            composable("settings/diag") { com.bliss.blisschat.ui.settings.DiagnosticsPage(container) { nav.popBackStack() } }
             composable("settings/bots") { BotsPage(container) { nav.popBackStack() } }
             composable("settings/updates") { UpdatesPage(container) { nav.popBackStack() } }
             composable("chat/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->

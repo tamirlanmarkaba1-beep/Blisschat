@@ -138,6 +138,12 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
+    // video: playback and on-device compression
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-ui:1.5.1")
+    implementation("androidx.media3:media3-transformer:1.5.1")
+    implementation("androidx.media3:media3-effect:1.5.1")
+    implementation("androidx.media3:media3-common:1.5.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 
     implementation(platform("com.google.firebase:firebase-bom:33.16.0"))

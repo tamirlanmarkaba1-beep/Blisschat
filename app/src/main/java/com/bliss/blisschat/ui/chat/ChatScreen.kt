@@ -303,6 +303,7 @@ fun ChatScreen(container: AppContainer, chatId: String, onBack: () -> Unit, onOp
     var pendingVideo by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) vm.sendImage(uri, takeCaption()) }
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) vm.sendVideo(uri, takeCaption()) }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         val ok = res[Manifest.permission.RECORD_AUDIO] == true && (!pendingVideo || res[Manifest.permission.CAMERA] == true)
         if (ok) vm.call(pendingVideo)
@@ -688,6 +689,7 @@ fun ChatScreen(container: AppContainer, chatId: String, onBack: () -> Unit, onOp
     }
     if (attachOpen) AttachSheet(
         onPhoto = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onVideo = { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
         onCamera = openCamera, onPoll = { pollOpen = true }, onMusic = pickMusic, onFile = pickFile,
         onDismiss = { attachOpen = false }
     )
@@ -974,7 +976,7 @@ private fun BubbleSurface(
     val actions = LocalChatActions.current
 
     Surface(shape = shape, color = bg, contentColor = fg, border = glassEdge, modifier = modifier) {
-        val media = !msg.deleted && !u.failed && u.content?.kind == Content.KIND_IMAGE
+        val media = !msg.deleted && !u.failed && (u.content?.kind == Content.KIND_IMAGE || u.content?.kind == Content.KIND_VIDEO)
         Column(Modifier.padding(horizontal = if (sticker) 4.dp else if (media) 6.dp else 14.dp, vertical = if (sticker) 2.dp else if (media) 6.dp else 8.dp)) {
             if (!sticker && first) {
                 val name = (sender?.title ?: "…") + (if (sender?.isAi == true) " · ИИ" else "") + if (mine) " (вы)" else ""
@@ -991,6 +993,11 @@ private fun BubbleSurface(
                 u.content.kind == Content.KIND_IMAGE -> Column {
                     if (u.content.replyToId.isNotEmpty()) Box(Modifier.padding(horizontal = 6.dp, vertical = 2.dp).widthIn(max = 220.dp)) { QuoteBlock(u.content.replyToId, fg) }
                     EncryptedImage(u.content, repo, onImage, autoLoad = settings.autoLoadPhotos)
+                    if (u.content.caption.isNotBlank()) Text(mentionText(u.content.caption, if (mine) fg else scheme.primary), style = body, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).widthIn(max = 230.dp))
+                }
+                u.content.kind == Content.KIND_VIDEO -> Column {
+                    if (u.content.replyToId.isNotEmpty()) Box(Modifier.padding(horizontal = 6.dp, vertical = 2.dp).widthIn(max = 220.dp)) { QuoteBlock(u.content.replyToId, fg) }
+                    com.bliss.blisschat.ui.media.VideoThumb(u.content, Modifier.widthIn(max = 260.dp))
                     if (u.content.caption.isNotBlank()) Text(mentionText(u.content.caption, if (mine) fg else scheme.primary), style = body, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).widthIn(max = 230.dp))
                 }
                 u.content.kind == Content.KIND_STICKER -> Column {
