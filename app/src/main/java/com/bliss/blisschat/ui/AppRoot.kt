@@ -179,7 +179,7 @@ private fun MainNav(container: AppContainer) {
             popExitTransition = { slideOutHorizontally(tween(300)) { it / 4 } + fadeOut(tween(200)) }
         ) {
             composable("chats") { HomeScreen(container, onOpenChat = { id -> nav.navigate("chat/$id") }, onCreate = { nav.navigate("create") }, onOpenSystemBot = { nav.navigate("bot") }, onOpenCalls = { nav.navigate("calls") }, onOpenFeed = { nav.navigate("feed") }) }
-            composable("feed") { com.bliss.blisschat.ui.feed.FeedScreen(container, onBack = { nav.popBackStack() }, onOpenProfile = { uid -> nav.navigate("user/$uid") }) }
+            composable("feed") { com.bliss.blisschat.ui.feed.FeedScreen(container, onBack = { nav.popBackStack() }, onOpenProfile = { uid -> nav.navigate("user/$uid") }, onOpenChannel = { id -> nav.navigate("chat/$id") }, onOpenShop = { nav.navigate("shop") }) }
             composable("calls") { CallsScreen(container, onBack = { nav.popBackStack() }, onOpenChat = { id -> nav.navigate("chat/$id") }) }
             composable("create") { CreateScreen(container, onClose = { nav.popBackStack() }, onOpenChat = { id -> nav.navigate("chat/$id") { popUpTo("chats") } }) }
             composable("bot") { SystemBotScreen(container) { nav.popBackStack() } }
@@ -201,6 +201,7 @@ private fun MainNav(container: AppContainer) {
             composable("settings/security") { SecurityPage(container) { nav.popBackStack() } }
             composable("settings/plugins") { PluginSettingsPage(container, { nav.navigate("plugins") }) { nav.popBackStack() } }
             composable("settings/guide") { GuidePage { nav.popBackStack() } }
+            composable("shop") { com.bliss.blisschat.ui.shop.ShopScreen(container) { nav.popBackStack() } }
             composable("settings/diag") { com.bliss.blisschat.ui.settings.DiagnosticsPage(container) { nav.popBackStack() } }
             composable("settings/bots") { BotsPage(container) { nav.popBackStack() } }
             composable("settings/updates") { UpdatesPage(container) { nav.popBackStack() } }

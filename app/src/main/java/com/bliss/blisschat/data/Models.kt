@@ -33,8 +33,17 @@ data class UserProfile(
     val aiPrompt: String = "",
     val ownerId: String = "",
     /** Mini app (a web page) of a bot, opened inside the messenger. */
-    val miniAppUrl: String = ""
+    val miniAppUrl: String = "",
+    /** Bliss coins: earned for likes and comments, spent in the shop. */
+    val coins: Long = 0L,
+    /** Ids of the shop items the user owns (see data/economy/Shop.kt). */
+    val owned: List<String> = emptyList(),
+    /** Equipped nickname style and animated profile header (item ids, empty = default). */
+    val nickColor: String = "",
+    val headerAnim: String = ""
 ) {
+    /** The "video maker" badge shown next to the nickname (bought with the Premium item). */
+    val videoMaker: Boolean get() = "premium" in owned
     val isBot: Boolean get() = bot || username.endsWith("_bot", ignoreCase = true)
     val isAi: Boolean get() = ai || username.endsWith("_ai", ignoreCase = true)
     val isAdmin: Boolean get() = username.equals(ADMIN_USERNAME, ignoreCase = true)
@@ -224,7 +233,11 @@ fun DocumentSnapshot.toUserProfile(): UserProfile? {
         ai = getBoolean("ai") ?: false,
         aiPrompt = getString("aiPrompt").orEmpty(),
         ownerId = getString("ownerId").orEmpty(),
-        miniAppUrl = getString("miniAppUrl").orEmpty()
+        miniAppUrl = getString("miniAppUrl").orEmpty(),
+        coins = getLong("coins") ?: 0L,
+        owned = (get("owned") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+        nickColor = getString("nickColor").orEmpty(),
+        headerAnim = getString("headerAnim").orEmpty()
     )
 }
 

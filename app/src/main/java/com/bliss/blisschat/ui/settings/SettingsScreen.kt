@@ -74,6 +74,7 @@ private fun settingsItems(user: UserProfile?): List<SettingsItem> = buildList {
     add(SettingsItem("дополнения", "settings/plugins", Icons.Filled.Extension, "Плагины", "Настройки плагинов, каталог, свой код", 2, "тема код стиль скрипт javascript"))
     add(SettingsItem("дополнения", "stickers", Icons.Filled.SentimentSatisfied, "Стикеры", "Свои наборы стикеров", 0, "эмодзи паки"))
     add(SettingsItem("дополнения", "settings/bots", Icons.Filled.SmartToy, "Мои ИИ", "Ваши ИИ: ключ, имя, характер", 1, "ии gemini ключ нейросеть"))
+    add(SettingsItem("основное", "shop", Icons.Filled.Palette, "Блисс коины и магазин", "Цвет ника, шапка профиля, премиум", 2, "коины монеты магазин ник шапка премиум видодел"))
     add(SettingsItem("дополнения", "settings/diag", Icons.Filled.Shield, "Диагностика", "Проверка связи с сервером", 0, "ошибка нет доступа не работает проверка связь"))
     add(SettingsItem("дополнения", "settings/guide", Icons.Filled.MenuBook, "Руководство", "Как делать ботов и плагины", 0, "бот плагин botkeep инструкция помощь api"))
     if (user?.moderator == true || user?.isAdmin == true)

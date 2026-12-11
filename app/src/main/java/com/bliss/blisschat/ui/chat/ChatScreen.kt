@@ -397,7 +397,7 @@ fun ChatScreen(container: AppContainer, chatId: String, onBack: () -> Unit, onOp
                         Column {
                             NameWithBadges(
                                 title, verified = other?.verified == true || chat?.verified == true, support = other?.support == true,
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium, nick = other?.nickColor.orEmpty(), maker = other?.videoMaker == true
                             )
                             if (subtitle.isNotEmpty() || chat?.secret == true) {
                                 Text((if (chat?.secret == true) "🔒 секретный чат" + (if (subtitle.isNotEmpty()) " · " else "") else "") + subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
@@ -1344,7 +1344,7 @@ private fun GroupInfoSheet(
                     Avatar(u?.avatarUrl.orEmpty(), u?.title ?: "?", size = 44.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        NameWithBadges(u?.title ?: "…", u?.verified == true, u?.support == true)
+                        NameWithBadges(u?.title ?: "…", u?.verified == true, u?.support == true, nick = u?.nickColor.orEmpty(), maker = u?.videoMaker == true)
                         val sub = listOfNotNull("@${u?.username.orEmpty()}", rank, own).joinToString(" · ")
                         Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

@@ -379,8 +379,13 @@ fun SupportBadge(size: Dp = 18.dp) {
 @Composable
 fun NameWithBadges(
     name: String, verified: Boolean, support: Boolean, modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.titleMedium, color: Color = Color.Unspecified, badgeSize: Dp = 18.dp
+    style: TextStyle = MaterialTheme.typography.titleMedium, color: Color = Color.Unspecified, badgeSize: Dp = 18.dp,
+    nick: String = "", maker: Boolean = false
 ) {
+    if (nick.isNotEmpty() || maker) {
+        StyledName(name, nick, maker, modifier, verified, support, style, color, badgeSize)
+        return
+    }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(name, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (verified) { Spacer(Modifier.width(4.dp)); VerifiedBadge(badgeSize) }
