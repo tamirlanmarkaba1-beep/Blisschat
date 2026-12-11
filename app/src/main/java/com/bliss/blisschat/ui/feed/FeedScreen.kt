@@ -74,10 +74,10 @@ fun FeedScreen(container: AppContainer, onBack: () -> Unit, onOpenChat: (String)
     LaunchedEffect(tick) {
         loading = true; error = null
         runCatching {
-            val channels = container.repo.listPublicChats(60, channelsOnly = true)
+            val channels = container.repo.listPublicChats(25, channelsOnly = true)
             joined.clear(); joined.addAll(channels.filter { me in it.members }.map { it.id })
             val all = kotlinx.coroutines.coroutineScope {
-                channels.map { ch -> async { runCatching { container.repo.recentPosts(ch, me, 8).map { (m, c) -> Post(ch, m, c) } }.getOrDefault(emptyList()) } }.awaitAll()
+                channels.map { ch -> async { runCatching { container.repo.recentPosts(ch, me, 5).map { (m, c) -> Post(ch, m, c) } }.getOrDefault(emptyList()) } }.awaitAll()
             }.flatten().sortedByDescending { it.message.ts }
             posts.clear(); posts.addAll(all.take(80))
         }.onFailure { error = it.message ?: "Не удалось загрузить ленту" }

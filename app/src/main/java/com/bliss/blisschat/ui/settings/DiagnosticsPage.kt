@@ -53,11 +53,17 @@ fun DiagnosticsPage(container: AppContainer, onBack: () -> Unit) {
                         }))
                     }
                     val uid = fa?.uid
+                    if (fa != null) {
+                        val tk = runCatching { fa.getIdToken(true).await() }
+                        add(tk.fold({ "OK   ключ входа обновлён (истекает ${java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date((it.expirationTimestamp) * 1000))})" },
+                            { "FAIL ключ входа не обновляется: ${it.message.orEmpty().take(100)}" }))
+                        add("Время телефона: ${java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())} (оно должно быть точным)")
+                    }
                     if (uid != null) {
-                        step("мой профиль") { if (db.collection("users").document(uid).get().await().exists()) "есть" else "нет документа" }
+                        step("мой профиль (с сервера)") { if (db.collection("users").document(uid).get(com.google.firebase.firestore.Source.SERVER).await().exists()) "есть" else "нет документа" }
                         var firstChat: String? = null
                         step("список моих чатов") {
-                            val q = db.collection("chats").whereArrayContains("members", uid).limit(20).get().await()
+                            val q = db.collection("chats").whereArrayContains("members", uid).limit(20).get(com.google.firebase.firestore.Source.SERVER).await()
                             firstChat = q.documents.firstOrNull()?.id
                             "${q.size()} шт."
                         }
@@ -65,7 +71,7 @@ fun DiagnosticsPage(container: AppContainer, onBack: () -> Unit) {
                         step("официальный канал") { val d = db.collection("chats").document("blisschat").get().await(); if (d.exists()) "есть, участников ${(d.get("members") as? List<*>)?.size}" else "нет" }
                         firstChat?.let { id ->
                             step("чат $id: документ") { if (db.collection("chats").document(id).get().await().exists()) "читается" else "нет" }
-                            step("чат $id: сообщения") { "${db.collection("chats").document(id).collection("messages").limit(1).get().await().size()} шт." }
+                            step("чат $id: сообщения") { "${db.collection("chats").document(id).collection("messages").limit(1).get(com.google.firebase.firestore.Source.SERVER).await().size()} шт." }
                             step("чат $id: запись статистики") {
                                 db.collection("chats").document(id).collection("stats").document(uid)
                                     .set(mapOf("minutes" to 0, "messages" to 0, "selfTag" to "", "ts" to System.currentTimeMillis())).await(); "записано"
