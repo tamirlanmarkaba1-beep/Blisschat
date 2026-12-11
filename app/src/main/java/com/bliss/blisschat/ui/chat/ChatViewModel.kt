@@ -91,8 +91,8 @@ class ChatViewModel(private val c: AppContainer, private val chatId: String) : V
     private data class MsgBox(val list: List<Message>, val loaded: Boolean)
 
     private val chatFlow = c.repo.observeChat(chatId).map { ChatBox(it, true) }.catch { emit(ChatBox(null, true)) }
-    private val msgFlow = c.repo.observeMessages(chatId).map { MsgBox(it, true) }.catch { emit(MsgBox(emptyList(), true)) }
-        .catch { _events.tryEmit(it.message ?: "Не удалось загрузить сообщения"); emit(MsgBox(emptyList(), true)) }
+    private val msgFlow = c.repo.observeMessages(chatId).map { MsgBox(it, true) }
+        .catch { _events.tryEmit("Сообщения не загрузились: " + (it.message ?: "ошибка")); emit(MsgBox(emptyList(), true)) }
 
     private val users = combine(chatFlow, msgFlow) { ch, m ->
         buildSet<String> {

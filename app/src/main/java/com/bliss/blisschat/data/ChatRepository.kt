@@ -467,17 +467,27 @@ class ChatRepository(private val context: Context, val e2ee: E2EE) {
             batch.commit().await()
         } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
             if (e.code != com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
-            // say WHY the server refused, so that the cause can be found without a computer
-            val d = runCatching { chats.document(chat.id).get().await() }
-            val why = d.fold({ snap ->
-                if (!snap.exists()) "чата нет в базе"
-                else {
-                    val members = (snap.get("members") as? List<*>).orEmpty()
-                    "тип ${snap.getString("type")}, вы ${if (me in members) "участник" else "НЕ участник"}, " +
-                        "владелец ${if (snap.getString("ownerId") == me) "вы" else "не вы"}"
-                }
-            }, { "чат не читается" })
-            throw RuntimeException("Сервер отказал в записи сообщения ($why). Правила Firestore в консоли, скорее всего, не обновлены")
+            // the batch was refused as a whole: write the two parts one by one to see which one the rules reject
+            val msgData = mapOf("senderId" to me, "ct" to env.ct, "a" to env.a, "b" to env.b, "ts" to now, "readBy" to listOf(me), "deleted" to false)
+            try {
+                msgRef.set(msgData).await()
+            } catch (e2: com.google.firebase.firestore.FirebaseFirestoreException) {
+                val d = runCatching { chats.document(chat.id).get(com.google.firebase.firestore.Source.SERVER).await() }
+                val why = d.fold({ snap ->
+                    if (!snap.exists()) "чата нет в базе"
+                    else {
+                        val members = (snap.get("members") as? List<*>).orEmpty()
+                        "тип ${snap.getString("type")}, вы ${if (me in members) "участник" else "НЕ участник"}, владелец ${if (snap.getString("ownerId") == me) "вы" else "не вы"}"
+                    }
+                }, { "чат не читается: ${it.message?.take(60)}" })
+                throw RuntimeException("Правила отклонили само сообщение (${e2.code.name}; $why)")
+            }
+            // the message is stored; only the chat-list preview could not be refreshed
+            runCatching {
+                chats.document(chat.id).update(
+                    mapOf("lastEnv" to mapOf("ct" to env.ct, "a" to env.a, "b" to env.b), "lastMsgId" to msgRef.id, "lastSenderId" to me, "lastAt" to now, "readers" to listOf(me))
+                ).await()
+            }
         }
         if (notify) PushRelay.notifyMessage(chat.id, msgRef.id)
         Unit
