@@ -427,7 +427,7 @@ fun BotsPage(container: AppContainer, onBack: () -> Unit) {
     val vm: SettingsViewModel = viewModel(factory = container.factory())
     val myBots by vm.myBots.collectAsStateWithLifecycle()
 
-    SettingsPage("боты и ИИ", onBack) {
+    SettingsPage("мои ИИ", onBack) {
         Spacer(Modifier.height(4.dp))
         SCard {
             if (myBots.isEmpty()) {

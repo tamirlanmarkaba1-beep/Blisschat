@@ -32,7 +32,7 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
 
     val myBots: StateFlow<List<UserProfile>> = c.session.flatMapLatest { session ->
         val uid = (session as? Session.Ready)?.user?.uid ?: return@flatMapLatest flowOf(emptyList())
-        c.bots.observeMyBots(uid)
+        c.bots.observeMyBots(uid).map { list -> list.filter { it.isAi } }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun updateBotCode(botUid: String, code: String, onResult: (Boolean) -> Unit) {

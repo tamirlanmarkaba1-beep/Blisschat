@@ -75,6 +75,7 @@ class AppContainer(context: Context) {
     val updates = UpdateManager(context.applicationContext)
     val bots = BotRepository(context.applicationContext)
     val ai = com.bliss.blisschat.data.ai.AiEngine(context.applicationContext)
+    val shorts = com.bliss.blisschat.data.video.ShortsRepository(context.applicationContext)
     val systemBot = SystemBot(context.applicationContext)
     val stickers = StickerStore(context.applicationContext)
     private val appContext = context.applicationContext

@@ -120,7 +120,7 @@ fun CreateScreen(container: AppContainer, onClose: () -> Unit, onOpenChat: (Stri
 private fun Chooser(onPick: (Kind) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Что хотите создать?", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-        Kind.entries.forEachIndexed { i, k ->
+        Kind.entries.filter { it != Kind.BOT }.forEachIndexed { i, k ->
             Surface(
                 shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp, bottomEnd = if (i % 2 == 0) 14.dp else 38.dp, bottomStart = if (i % 2 == 0) 38.dp else 14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.95f),
@@ -236,7 +236,7 @@ private fun Form(kindName: String, vm: CreateViewModel, onOpenChat: (String) -> 
                     singleLine = false, maxLines = 12, shape = RoundedCornerShape(24.dp)
                 )
                 Text(
-                    "Код можно изменить позже: Настройки → «Боты и ИИ».",
+                    "Код можно изменить позже: Настройки → «Мои ИИ».",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
@@ -280,7 +280,7 @@ private fun Form(kindName: String, vm: CreateViewModel, onOpenChat: (String) -> 
             onDismissRequest = {}, shape = RoundedCornerShape(30.dp),
             icon = { Icon(Icons.Filled.AutoAwesome, null) },
             title = { Text("ИИ создан") },
-            text = { Text("@$u готов. Найдите его в поиске и напишите. В группах зовите по имени: «имя, привет». Ключ можно сменить: Настройки → Мои боты и ИИ.") },
+            text = { Text("@$u готов. Найдите его в поиске и напишите. В группах зовите по имени: «имя, привет». Ключ можно сменить: Настройки → Мои ИИ.") },
             confirmButton = { TextButton(onClick = { aiDone = null; onClose() }) { Text("Готово") } }
         )
     }

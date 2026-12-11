@@ -238,6 +238,29 @@ service cloud.firestore {
       }
     }
 
+    /* ------------------------------------------------------ short videos (feed) */
+    // videos/{id}: links to the files in Supabase + counters; likes/{uid} and comments/{id} below it. No get() calls here.
+    match /videos/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.authorId == me()
+        && request.resource.data.likeCount == 0 && request.resource.data.commentCount == 0
+        && request.resource.data.url is string && request.resource.data.dur <= 61;
+      allow update: if signedIn() && changed(['likeCount', 'commentCount'])
+        && request.resource.data.likeCount - resource.data.likeCount in [-1, 0, 1]
+        && request.resource.data.commentCount - resource.data.commentCount in [-1, 0, 1];
+      allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
+      match /likes/{uid} {
+        allow read: if signedIn();
+        allow create, delete: if signedIn() && uid == me();
+      }
+      match /comments/{cid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.authorId == me()
+          && request.resource.data.text is string && request.resource.data.text.size() <= 500;
+        allow delete: if signedIn() && (resource.data.authorId == me() || isAdmin());
+      }
+    }
+
     /* ------------------------------------------------- AI settings (admin) */
     // config/ai = { key: <Gemini API key of the official AI>, model: <optional model name> }
     match /config/{id} {
